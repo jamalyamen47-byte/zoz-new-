@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>متصفح زيزو المايسترو</title>
+<style>
+  :root{
+    --radius:10px;
+    --trans:0.25s;
+    --mono: "Courier New", monospace;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    padding:0;
+    font-family: var(--mono);
+    direction: rtl;
+  }
+
+  /* ====== قواعد عامة لكل الثيمات (تتغير عبر class على body) ====== */
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    transition: background var(--trans) ease, color var(--trans) ease;
+    min-height:100vh;
+    box-sizing:border-box;
+    overflow:hidden;
+  }
+
+  /* الشعار */
+  .logo{
+    font-size:44px;
+    font-weight:700;
+    margin-bottom:18px;
+    letter-spacing:4px;
+  }
+  .<div class="logo">
+  <span class="c5">d</span>
+  <span class="c4">a</span>
+  <span class="c3">a</span>
+  <span class="c2">y</span>
+  <span class="c1">Z</span>
+</div>
+  /* صندوق البحث */
+  .search-wrap{
+    width:min(880px,92%);
+    display:flex;
+    gap:8px;
+    align-items:center;
+    justify-content:center;
+    transition: transform var(--trans);
+  }
+
+  form.search-form{
+    display:flex;
+    width:100%;
+    gap:0;
+    align-items:center;
+  }
+
+  input[type="text"].search-input{
+    flex:1;
+    padding:14px 18px;
+    font-size:18px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,0.08);
+    outline:none;
+    transition: box-shadow var(--trans), background var(--trans), color var(--trans);
+    text-align:right;
+  }
+
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    justify-content:center;
+    width:100%;
+  }
+
+  .btn{
+    padding:10px 16px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    font-size:15px;
+    transition: transform .12s ease;
+  }
+  .btn:active{ transform:translateY(1px) }
+
+  /* زر الثيم */
+  .theme-menu {
+    position: absolute;
+    top:18px;
+    left:18px;
+  }
+
+  .theme-toggle {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+  }
+
+  .theme-list {
+    display:none;
+    position:absolute;
+    top:56px;
+    left:0;
+    width:200px;
+    background:rgba(0,0,0,0.6);
+    border-radius:10px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.06);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    z-index:50;
+  }
+
+  .theme-item{
+    padding:10px 12px;
+    cursor:pointer;
+    text-align:right;
+    font-size:14px;
+    border-bottom:1px solid rgba(255,255,255,0.03);
+    transition: background .12s;
+  }
+  .theme-item:hover{ background: rgba(255,255,255,0.03) }
+
+  /* =========================
+     ثيمات: كل ثيم يعطى class على body
+     الترتيب في القائمة: من الأغمق → للأفتح
+     ========================= */
+
+  /* ---- Mint Hacking (افتراضي) ---- */
+  body.mint-hacking{
+    background:#001100;
+    color:#39ff14;
+  }
+  body.mint-hacking .search-input{
+    background: rgba(0,0,0,0.55);
+    color:#39ff14;
+    border:1px solid rgba(57,255,20,0.12);
+    box-shadow: 0 0 18px rgba(57,255,20,0.06);
+  }
+  body.mint-hacking .btn{ background:#062006; color:#39ff14; border:1px solid rgba(57,255,20,0.08) }
+
+  /* تأثير المسح (scan) للشاشة */
+  body.mint-hacking::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      rgba(57,255,20,0.02) 0px,
+      rgba(57,255,20,0.02) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events:none;
+    animation: scanY 4s linear infinite;
+    mix-blend-mode:screen;
+  }
+  @keyframes scanY { 0%{transform:translateY(-120%)} 100%{transform:translateY(120%)} }
+
+  /* ---- Dark ---- */
+  body.dark{
+    background:#0b0b0b;
+    color:#e6e6e6;
+  }
+  body.dark .search-input{ background: rgba(255,255,255,0.03); color:#e6e6e6; border:1px solid rgba(255,255,255,0.04) }
+  body.dark .btn{ background:#171717; color:#e6e6e6; border:1px solid rgba(255,255,255,0.03) }
+
+  /* ---- Red (غامق) ---- */
+  body.red{
+    background: linear-gradient(180deg,#330000 0%, #660000 100%);
+    color:#ffd6d6;
+  }
+  body.red .search-input{ background: rgba(0,0,0,0.4); color:#ffd6d6; border:1px solid rgba(255,200,200,0.06) }
+  body.red .btn{ background:#4a0000; color:#ffd6d6; border:1px solid rgba(255,200,200,0.06) }
+
+  /* ---- Blue ---- */
+  body.blue{
+    background: linear-gradient(180deg,#00224d 0%, #0066cc 100%);
+    color:#eaf6ff;
+  }
+  body.blue .search-input{ background: rgba(0,0,0,0.25); color:#eaf6ff; border:1px solid rgba(225,245,255,0.06) }
+  body.blue .btn{ background:#003a7a; color:#eaf6ff; border:1px solid rgba(225,245,255,0.06) }
+
+  /* ---- Green ---- */
+  body.green{
+    background: linear-gradient(180deg,#006633 0%, #00b27a 100%);
+    color:#f0fff7;
+  }
+  body.green .search-input{ background: rgba(0,0,0,0.2); color:#f0fff7; border:1px solid rgba(220,255,240,0.06) }
+  body.green .btn{ background:#005a3f; color:#f0fff7; border:1px solid rgba(220,255,240,0.06) }
+
+  /* ---- Light (أفتح) ---- */
+  body.light{
+    background: linear-gradient(180deg,#ffffff 0%, #f2f2f2 100%);
+    color:#111;
+  }
+  body.light .search-input{ background:#fff; color:#111; border:1px solid #ddd }
+  body.light .btn{ background:#efefef; color:#111; border:1px solid #ddd }
+
+  /* استايلات الأزرار الثانوية تحت البحث */
+  .btn.secondary{ background:transparent; border:1px solid rgba(255,255,255,0.08) }
+  .btn.primary{ background:#222; color:#fff }
+
+  /* responsive */
+  @media (max-width:600px){
+    .logo{ font-size:28px }
+    .search-wrap{ width:90% }
+    input.search-input{ font-size:16px; padding:12px }
+  }
+</style>
+</head>
+<body class="mint-hacking">
+
+  <!-- زر واحد للقائمة -->
+  <div class="theme-menu" id="themeMenuWrap">
+    <button class="theme-toggle" id="themeToggle">🎨 Themes</button>
+    <div class="theme-list" id="themeList" aria-hidden="true">
+      <!-- ترتيب من الأغمق → الأفتح -->
+      <div class="theme-item" data-theme="mint-hacking">Mint Hacking (أغمق)</div>
+      <div class="theme-item" data-theme="dark">داكن</div>
+      <div class="theme-item" data-theme="red">أحمر</div>
+      <div class="theme-item" data-theme="blue">أزرق</div>
+      <div class="theme-item" data-theme="green">أخضر</div>
+      <div class="theme-item" data-theme="light">فاتح (أفتح)</div>
+    </div>
+  </div>
+
+  <div style="text-align:center; width:100%; padding:40px 20px; box-sizing:border-box;">
+    <div class="logo" aria-hidden="true">
+      <span class="c1">Z</span><span class="c2">e</span><span class="c3">y</span><span class="c4">a</span><span class="c5">d</span>
+    </div>
+
+    <div class="search-wrap">
+      <form class="search-form" action="https://www.google.com/search" method="GET" target="_self" onsubmit="">
+        <input class="search-input" type="text" name="q" placeholder="ابحث هنا يا زيزو المايسترو..." aria-label="نص البحث">
+      </form>
+    </div>
+
+    <div class="actions" role="group" aria-label="أزرار">
+      <button class="btn" id="searchBtn" onclick="doSearch()">بحث Google</button>
+      <button class="btn" id="luckyBtn" onclick="window.location.href='https://www.facebook.com/share/17DXxj56wn//'">ضربة حظ</button>
+    </div>
+  </div>
+
+<script>
+  // فتح/غلق قائمة الثيمات
+  const toggle = document.getElementById('themeToggle');
+  const list = document.getElementById('themeList');
+
+  toggle.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const shown = list.style.display === 'block';
+    list.style.display = shown ? 'none' : 'block';
+    list.setAttribute('aria-hidden', shown ? 'true' : 'false');
+  });
+
+  // اغلاق لما تضغط بره
+  document.addEventListener('click', (e)=>{
+    const inside = document.getElementById('themeMenuWrap')?.contains(e.target);
+    if(!inside){
+      list.style.display = 'none';
+      list.setAttribute('aria-hidden','true');
+    }
+  });
+
+  // اختيار ثيم
+  document.querySelectorAll('.theme-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      const theme = item.getAttribute('data-theme');
+      applyTheme(theme);
+      list.style.display = 'none';
+      list.setAttribute('aria-hidden','true');
+    });
+  });
+
+  function applyTheme(themeName){
+    // امنع أخطاء بعمل تحقق
+    const allowed = ['mint-hacking','dark','red','blue','green','light'];
+    if(!allowed.includes(themeName)) themeName = 'mint-hacking';
+    // نفّذ
+    document.body.className = themeName;
+    // لو محتاج تحفظ لاحقاً: localStorage.setItem('zeyad-theme', themeName);
+  }
+
+  // بحث عملي يقرأ قيمة الانبوت ويروح جوجل
+  function doSearch(){
+    const q = document.querySelector('.search-input').value.trim();
+    if(q === '') return;
+    const url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    window.location.href = url;
+  }
+
+  // افتراضي: لو مخزن ثيم من قبل (غير مطلوب بس جاهز)
+  (function(){
+    try{
+      const stored = localStorage.getItem('zeyad-theme');
+      if(stored) applyTheme(stored);
+    }catch(e){}
+  })();
+
+  // اختياري: لو عايز تحفظ اختيار المستخدم كل مرة:
+  // قم بإلغاء تعليق السطر داخل applyTheme:
+  // localStorage.setItem('zeyad-theme', themeName);
+</script>
+</body>
+</html>
